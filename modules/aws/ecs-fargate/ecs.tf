@@ -5,6 +5,39 @@
 
 data "aws_region" "current" {}
 
+locals {
+  techsupport_any_set = (
+    var.techsupport_oidc_jwks_url != null ||
+    var.techsupport_oidc_issuer != null ||
+    nonsensitive(var.techsupport_org_id != null)
+  )
+
+  techsupport_all_set = (
+    var.techsupport_oidc_jwks_url != null &&
+    var.techsupport_oidc_issuer != null &&
+    nonsensitive(var.techsupport_org_id != null)
+  )
+
+  techsupport_environment = local.techsupport_all_set ? [
+    {
+      name  = "TECHSUPPORT_OIDC_JWKS_URL"
+      value = var.techsupport_oidc_jwks_url
+    },
+    {
+      name  = "TECHSUPPORT_OIDC_ISSUER"
+      value = var.techsupport_oidc_issuer
+    },
+    {
+      name  = "TECHSUPPORT_OIDC_AUDIENCE"
+      value = var.techsupport_oidc_audience
+    },
+    {
+      name  = "TECHSUPPORT_ORG_ID"
+      value = var.techsupport_org_id
+    }
+  ] : []
+}
+
 # ========================================
 # ECS Cluster
 # ========================================
@@ -57,24 +90,27 @@ resource "aws_ecs_task_definition" "bridge" {
         }
       ]
 
-      environment = [
-        {
-          name  = "FETCH_INTERVAL"
-          value = var.fetch_interval
-        },
-        {
-          name  = "FETCH_TIMEOUT"
-          value = var.fetch_timeout
-        },
-        {
-          name  = "PORT"
-          value = tostring(var.port)
-        },
-        {
-          name  = "TENANT_ID"
-          value = var.tenant_id
-        }
-      ]
+      environment = concat(
+        [
+          {
+            name  = "FETCH_INTERVAL"
+            value = var.fetch_interval
+          },
+          {
+            name  = "FETCH_TIMEOUT"
+            value = var.fetch_timeout
+          },
+          {
+            name  = "PORT"
+            value = tostring(var.port)
+          },
+          {
+            name  = "TENANT_ID"
+            value = var.tenant_id
+          }
+        ],
+        local.techsupport_environment
+      )
 
       logConfiguration = {
         logDriver = "awslogs"
@@ -86,6 +122,13 @@ resource "aws_ecs_task_definition" "bridge" {
       }
     }
   ])
+
+  lifecycle {
+    precondition {
+      condition     = !local.techsupport_any_set || local.techsupport_all_set
+      error_message = "techsupport_oidc_jwks_url, techsupport_oidc_issuer, and techsupport_org_id must either all be set or all be null."
+    }
+  }
 
   tags = var.tags
 }

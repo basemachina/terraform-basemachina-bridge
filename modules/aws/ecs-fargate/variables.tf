@@ -81,6 +81,51 @@ variable "tenant_id" {
   sensitive   = true
 }
 
+variable "techsupport_oidc_jwks_url" {
+  description = "OIDC JWKS URL for BaseMachina Tech-Support authentication (optional). Must be set together with techsupport_oidc_issuer and techsupport_org_id."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.techsupport_oidc_jwks_url == null || can(regex("^https://.+", var.techsupport_oidc_jwks_url))
+    error_message = "techsupport_oidc_jwks_url must start with https://"
+  }
+}
+
+variable "techsupport_oidc_issuer" {
+  description = "Expected OIDC issuer (iss) for BaseMachina Tech-Support authentication (optional). Must be set together with techsupport_oidc_jwks_url and techsupport_org_id."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.techsupport_oidc_issuer == null || (length(trimspace(var.techsupport_oidc_issuer)) > 0 && var.techsupport_oidc_issuer != "basemachina.com")
+    error_message = "techsupport_oidc_issuer must be non-empty and must not collide with basemachina.com"
+  }
+}
+
+variable "techsupport_oidc_audience" {
+  description = "Expected OIDC audience (aud) for BaseMachina Tech-Support authentication (used only when techsupport_oidc_* is configured)."
+  type        = string
+  default     = "basemachina-bridge"
+
+  validation {
+    condition     = length(trimspace(var.techsupport_oidc_audience)) > 0
+    error_message = "techsupport_oidc_audience must be non-empty"
+  }
+}
+
+variable "techsupport_org_id" {
+  description = "Allowed BaseMachina Tech-Support organization ID (optional). Must be set together with techsupport_oidc_jwks_url and techsupport_oidc_issuer."
+  type        = string
+  default     = null
+  sensitive   = true
+
+  validation {
+    condition     = var.techsupport_org_id == null || length(trimspace(var.techsupport_org_id)) > 0
+    error_message = "techsupport_org_id must be non-empty when set"
+  }
+}
+
 # ========================================
 # リソース設定変数
 # ========================================

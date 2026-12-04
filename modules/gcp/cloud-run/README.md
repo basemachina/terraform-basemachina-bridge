@@ -223,6 +223,10 @@ No modules.
 | <a name="input_project_id"></a> [project\_id](#input\_project\_id) | GCP Project ID where resources will be created | `string` | n/a | yes |
 | <a name="input_region"></a> [region](#input\_region) | GCP region for Cloud Run service | `string` | `"asia-northeast1"` | no |
 | <a name="input_service_name"></a> [service\_name](#input\_service\_name) | Name of the Cloud Run service | `string` | `"basemachina-bridge"` | no |
+| <a name="input_techsupport_oidc_audience"></a> [techsupport\_oidc\_audience](#input\_techsupport\_oidc\_audience) | Expected OIDC audience (aud) for BaseMachina Tech-Support authentication (used only when techsupport\_oidc\_* is configured). | `string` | `"basemachina-bridge"` | no |
+| <a name="input_techsupport_oidc_issuer"></a> [techsupport\_oidc\_issuer](#input\_techsupport\_oidc\_issuer) | Expected OIDC issuer (iss) for BaseMachina Tech-Support authentication (optional). Must be set together with techsupport\_oidc\_jwks\_url and techsupport\_org\_id. | `string` | `null` | no |
+| <a name="input_techsupport_oidc_jwks_url"></a> [techsupport\_oidc\_jwks\_url](#input\_techsupport\_oidc\_jwks\_url) | OIDC JWKS URL for BaseMachina Tech-Support authentication (optional). Must be set together with techsupport\_oidc\_issuer and techsupport\_org\_id. | `string` | `null` | no |
+| <a name="input_techsupport_org_id"></a> [techsupport\_org\_id](#input\_techsupport\_org\_id) | Allowed BaseMachina Tech-Support organization ID (optional). Must be set together with techsupport\_oidc\_jwks\_url and techsupport\_oidc\_issuer. | `string` | `null` | no |
 | <a name="input_tenant_id"></a> [tenant\_id](#input\_tenant\_id) | Tenant ID for authentication | `string` | n/a | yes |
 | <a name="input_vpc_connector_id"></a> [vpc\_connector\_id](#input\_vpc\_connector\_id) | VPC Access Connector ID for Cloud SQL connection (optional, uses Direct VPC Egress if not specified) | `string` | `null` | no |
 | <a name="input_vpc_egress"></a> [vpc\_egress](#input\_vpc\_egress) | VPC egress setting (ALL\_TRAFFIC or PRIVATE\_RANGES\_ONLY) | `string` | `"PRIVATE_RANGES_ONLY"` | no |
