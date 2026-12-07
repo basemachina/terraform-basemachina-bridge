@@ -24,6 +24,27 @@ locals {
     TECHSUPPORT_OIDC_AUDIENCE = var.techsupport_oidc_audience
     TECHSUPPORT_ORG_ID        = var.techsupport_org_id
   } : {}
+
+  connection_target_environment = concat(
+    length(var.allowed_target_hosts) > 0 ? [
+      {
+        name  = "ALLOWED_TARGET_HOSTS"
+        value = join(",", var.allowed_target_hosts)
+      }
+    ] : [],
+    var.block_link_local ? [] : [
+      {
+        name  = "BLOCK_LINK_LOCAL"
+        value = "false"
+      }
+    ],
+    var.block_loopback ? [
+      {
+        name  = "BLOCK_LOOPBACK"
+        value = "true"
+      }
+    ] : []
+  )
 }
 
 # ========================================
@@ -97,6 +118,13 @@ resource "google_cloud_run_v2_service" "bridge" {
         content {
           name  = env.value
           value = local.techsupport_env_values[env.value]
+        }
+      }
+      dynamic "env" {
+        for_each = local.connection_target_environment
+        content {
+          name  = env.value.name
+          value = env.value.value
         }
       }
       # 注意: PORT環境変数はCloud Runが自動的に設定するため、ここでは設定しません

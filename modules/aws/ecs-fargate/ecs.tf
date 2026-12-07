@@ -36,6 +36,27 @@ locals {
       value = var.techsupport_org_id
     }
   ] : []
+
+  connection_target_environment = concat(
+    length(var.allowed_target_hosts) > 0 ? [
+      {
+        name  = "ALLOWED_TARGET_HOSTS"
+        value = join(",", var.allowed_target_hosts)
+      }
+    ] : [],
+    var.block_link_local ? [] : [
+      {
+        name  = "BLOCK_LINK_LOCAL"
+        value = "false"
+      }
+    ],
+    var.block_loopback ? [
+      {
+        name  = "BLOCK_LOOPBACK"
+        value = "true"
+      }
+    ] : []
+  )
 }
 
 # ========================================
@@ -108,7 +129,8 @@ resource "aws_ecs_task_definition" "bridge" {
             value = var.tenant_id
           }
         ],
-        local.techsupport_environment
+        local.techsupport_environment,
+        local.connection_target_environment
       )
 
       logConfiguration = {

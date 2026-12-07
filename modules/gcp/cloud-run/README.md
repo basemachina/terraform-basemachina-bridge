@@ -206,6 +206,9 @@ No modules.
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
 | <a name="input_allowed_ip_ranges"></a> [allowed\_ip\_ranges](#input\_allowed\_ip\_ranges) | Additional IP ranges allowed to access the service. BaseMachina IP (34.85.43.93/32) is automatically included unless '*' is specified to allow all IPs. | `list(string)` | `[]` | no |
+| <a name="input_allowed_target_hosts"></a> [allowed\_target\_hosts](#input\_allowed\_target\_hosts) | Allowlist of connection targets for Bridge (optional). Each entry is a host, host:port, wildcard domain (*.example.com), IP address, or CIDR. An empty list allows any target. Requires Bridge 1.2.23 or later; older images ignore this setting. | `list(string)` | `[]` | no |
+| <a name="input_block_link_local"></a> [block\_link\_local](#input\_block\_link\_local) | Whether Bridge rejects connections to link-local addresses (169.254.0.0/16, fe80::/10) and cloud metadata endpoints. Requires Bridge 1.2.23 or later; older images ignore this setting. | `bool` | `true` | no |
+| <a name="input_block_loopback"></a> [block\_loopback](#input\_block\_loopback) | Whether Bridge rejects connections to loopback and unspecified addresses (127.0.0.0/8, ::1, 0.0.0.0/8, ::). The built-in connection check server is exempt. Requires Bridge 1.2.23 or later; older images ignore this setting. | `bool` | `false` | no |
 | <a name="input_bridge_image_tag"></a> [bridge\_image\_tag](#input\_bridge\_image\_tag) | Bridge container image tag (default: latest). Specify a specific version like 'v1.0.0' if needed. | `string` | `"latest"` | no |
 | <a name="input_cpu"></a> [cpu](#input\_cpu) | CPU allocation for Cloud Run service (e.g., '1', '2', '4') | `string` | `"1"` | no |
 | <a name="input_dns_zone_name"></a> [dns\_zone\_name](#input\_dns\_zone\_name) | Cloud DNS Managed Zone name (optional, required for DNS record creation) | `string` | `null` | no |
