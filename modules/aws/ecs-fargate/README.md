@@ -193,6 +193,9 @@ No modules.
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
 | <a name="input_additional_alb_ingress_cidrs"></a> [additional\_alb\_ingress\_cidrs](#input\_additional\_alb\_ingress\_cidrs) | Additional CIDR blocks to allow HTTPS access to ALB (for testing or additional clients). BaseMachina IP (34.85.43.93/32) is always included. | `list(string)` | `[]` | no |
+| <a name="input_allowed_target_hosts"></a> [allowed\_target\_hosts](#input\_allowed\_target\_hosts) | Allowlist of connection targets for Bridge (optional). Each entry is a host, host:port, wildcard domain (*.example.com), IP address, or CIDR. An empty list allows any target. Requires Bridge 1.2.23 or later; older images ignore this setting. | `list(string)` | `[]` | no |
+| <a name="input_block_link_local"></a> [block\_link\_local](#input\_block\_link\_local) | Whether Bridge rejects connections to link-local addresses (169.254.0.0/16, fe80::/10) and cloud metadata endpoints. Requires Bridge 1.2.23 or later; older images ignore this setting. | `bool` | `true` | no |
+| <a name="input_block_loopback"></a> [block\_loopback](#input\_block\_loopback) | Whether Bridge rejects connections to loopback and unspecified addresses (127.0.0.0/8, ::1, 0.0.0.0/8, ::). The built-in connection check server is exempt. Requires Bridge 1.2.23 or later; older images ignore this setting. | `bool` | `false` | no |
 | <a name="input_bridge_image_tag"></a> [bridge\_image\_tag](#input\_bridge\_image\_tag) | Bridge container image tag (default: latest). Specify a specific version like 'v1.0.0' if needed. | `string` | `"latest"` | no |
 | <a name="input_certificate_arn"></a> [certificate\_arn](#input\_certificate\_arn) | ACM certificate ARN for HTTPS listener (required) | `string` | n/a | yes |
 | <a name="input_cpu"></a> [cpu](#input\_cpu) | CPU units for ECS task (256, 512, 1024, 2048, 4096) | `number` | `256` | no |
