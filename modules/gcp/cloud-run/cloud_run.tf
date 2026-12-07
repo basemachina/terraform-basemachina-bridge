@@ -1,3 +1,31 @@
+locals {
+  techsupport_any_set = (
+    var.techsupport_oidc_jwks_url != null ||
+    var.techsupport_oidc_issuer != null ||
+    nonsensitive(var.techsupport_org_id != null)
+  )
+
+  techsupport_all_set = (
+    var.techsupport_oidc_jwks_url != null &&
+    var.techsupport_oidc_issuer != null &&
+    nonsensitive(var.techsupport_org_id != null)
+  )
+
+  techsupport_env_keys = local.techsupport_all_set ? [
+    "TECHSUPPORT_OIDC_JWKS_URL",
+    "TECHSUPPORT_OIDC_ISSUER",
+    "TECHSUPPORT_OIDC_AUDIENCE",
+    "TECHSUPPORT_ORG_ID",
+  ] : []
+
+  techsupport_env_values = local.techsupport_all_set ? {
+    TECHSUPPORT_OIDC_JWKS_URL = var.techsupport_oidc_jwks_url
+    TECHSUPPORT_OIDC_ISSUER   = var.techsupport_oidc_issuer
+    TECHSUPPORT_OIDC_AUDIENCE = var.techsupport_oidc_audience
+    TECHSUPPORT_ORG_ID        = var.techsupport_org_id
+  } : {}
+}
+
 # ========================================
 # Service Account
 # ========================================
@@ -64,6 +92,13 @@ resource "google_cloud_run_v2_service" "bridge" {
         name  = "TENANT_ID"
         value = var.tenant_id
       }
+      dynamic "env" {
+        for_each = local.techsupport_env_keys
+        content {
+          name  = env.value
+          value = local.techsupport_env_values[env.value]
+        }
+      }
       # 注意: PORT環境変数はCloud Runが自動的に設定するため、ここでは設定しません
       # container_portで指定したポート番号がPORT環境変数として自動的に設定されます
 
@@ -112,6 +147,13 @@ resource "google_cloud_run_v2_service" "bridge" {
 
   # ラベル
   labels = var.labels
+
+  lifecycle {
+    precondition {
+      condition     = !local.techsupport_any_set || local.techsupport_all_set
+      error_message = "techsupport_oidc_jwks_url, techsupport_oidc_issuer, and techsupport_org_id must either all be set or all be null."
+    }
+  }
 }
 
 # ========================================

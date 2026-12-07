@@ -213,6 +213,10 @@ No modules.
 | <a name="input_route53_zone_id"></a> [route53\_zone\_id](#input\_route53\_zone\_id) | Route53 Hosted Zone ID for DNS record creation (required). An A record alias pointing to the ALB will be created automatically in this zone. | `string` | n/a | yes |
 | <a name="input_ssl_policy"></a> [ssl\_policy](#input\_ssl\_policy) | SSL security policy for the ALB HTTPS listener | `string` | `"ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"` | no |
 | <a name="input_tags"></a> [tags](#input\_tags) | Common tags to apply to all resources | `map(string)` | `{}` | no |
+| <a name="input_techsupport_oidc_audience"></a> [techsupport\_oidc\_audience](#input\_techsupport\_oidc\_audience) | Expected OIDC audience (aud) for BaseMachina Tech-Support authentication (used only when techsupport\_oidc\_* is configured). | `string` | `"basemachina-bridge"` | no |
+| <a name="input_techsupport_oidc_issuer"></a> [techsupport\_oidc\_issuer](#input\_techsupport\_oidc\_issuer) | Expected OIDC issuer (iss) for BaseMachina Tech-Support authentication (optional). Must be set together with techsupport\_oidc\_jwks\_url and techsupport\_org\_id. | `string` | `null` | no |
+| <a name="input_techsupport_oidc_jwks_url"></a> [techsupport\_oidc\_jwks\_url](#input\_techsupport\_oidc\_jwks\_url) | OIDC JWKS URL for BaseMachina Tech-Support authentication (optional). Must be set together with techsupport\_oidc\_issuer and techsupport\_org\_id. | `string` | `null` | no |
+| <a name="input_techsupport_org_id"></a> [techsupport\_org\_id](#input\_techsupport\_org\_id) | Allowed BaseMachina Tech-Support organization ID (optional). Must be set together with techsupport\_oidc\_jwks\_url and techsupport\_oidc\_issuer. | `string` | `null` | no |
 | <a name="input_tenant_id"></a> [tenant\_id](#input\_tenant\_id) | Tenant ID for authentication | `string` | n/a | yes |
 | <a name="input_vpc_id"></a> [vpc\_id](#input\_vpc\_id) | VPC ID where the resources will be created | `string` | n/a | yes |
 
