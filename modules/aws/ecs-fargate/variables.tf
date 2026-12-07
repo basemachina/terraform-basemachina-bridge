@@ -150,6 +150,32 @@ variable "techsupport_org_id" {
   }
 }
 
+variable "allowed_target_hosts" {
+  description = "Allowlist of connection targets for Bridge (optional). Each entry is a host, host:port, wildcard domain (*.example.com), IP address, or CIDR. An empty list allows any target. Requires Bridge 1.2.23 or later; older images ignore this setting."
+  type        = list(string)
+  default     = []
+  nullable    = false
+
+  validation {
+    condition     = alltrue([for h in var.allowed_target_hosts : length(h) > 0 && !can(regex("://|,|\\s", h))])
+    error_message = "Each allowed_target_hosts entry must be non-empty and must not contain a scheme (://), a comma, or whitespace"
+  }
+}
+
+variable "block_link_local" {
+  description = "Whether Bridge rejects connections to link-local addresses (169.254.0.0/16, fe80::/10) and cloud metadata endpoints. Requires Bridge 1.2.23 or later; older images ignore this setting."
+  type        = bool
+  default     = true
+  nullable    = false
+}
+
+variable "block_loopback" {
+  description = "Whether Bridge rejects connections to loopback and unspecified addresses (127.0.0.0/8, ::1, 0.0.0.0/8, ::). The built-in connection check server is exempt. Requires Bridge 1.2.23 or later; older images ignore this setting."
+  type        = bool
+  default     = false
+  nullable    = false
+}
+
 # ========================================
 # リソース設定変数
 # ========================================
